@@ -12,4 +12,6 @@ import java.util.*;
 @Repository
 public interface UserRepo extends JpaRepository<User, UUID> {
 
+    boolean existsByEmail(String email);
+    boolean existsByUsername(String username);
 }
