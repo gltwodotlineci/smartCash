@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.ui.Model;
 
 
 @Controller
@@ -27,6 +26,33 @@ public class UserController {
     public UserController(UserRepo userRepo, PasswordEncoder passwordEncoder) {
         this.userRepo = userRepo;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    // Login endpoint
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestBody User loginData, HttpSession session) {
+        Optional<User> userOpt = userRepo.findByEmail(loginData.getEmail());
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
+        }
+
+        User user = userOpt.get();
+
+        if (!passwordEncoder.matches(loginData.getPassword(), user.getPassword())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
+        }
+
+        // store user in session
+        session.setAttribute("user", user);
+        return ResponseEntity.ok("Login successful");
+    }
+
+    // Logout endpoint
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpSession session) {
+        session.invalidate(); // removes all session attributes
+        return ResponseEntity.ok("Logout successful");
     }
 
     @GetMapping("/{id}")
