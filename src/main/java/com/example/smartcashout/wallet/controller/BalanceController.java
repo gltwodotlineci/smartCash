@@ -2,7 +2,9 @@ package com.example.smartcashout.wallet.controller;
 
 import java.util.*;
 import com.example.smartcashout.wallet.model.Balance;
+import com.example.smartcashout.wallet.model.Wallet;
 import com.example.smartcashout.wallet.repository.BalanceRepo;
+import com.example.smartcashout.wallet.dto.BalanceDTO;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -43,8 +45,17 @@ public class BalanceController {
 
     @PostMapping("/create")
     public ResponseEntity<Balance> createBalance(
-            HttpSession session, @RequestBody Balance balanceData) {
-        Balance savedBalance = balanceRepo.save(balanceData);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedBalance);
+            @RequestBody BalanceDTO balance,
+            HttpSession session) {
+        Optional<Wallet> walletOpt = Optional.of(new Wallet());
+        if (walletOpt.isEmpty()){
+            ResponseEntity.badRequest().body("Wallet not found");
+        }
+        Balance newBalance = new Balance();
+        newBalance.setCurrency(balance.getCurrency());
+        newBalance.setAmount(balance.getAmount());
+        newBalance.setWallet(walletOpt.get());
+        balanceRepo.save(newBalance);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newBalance);
     }
 }

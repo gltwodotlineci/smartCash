@@ -37,4 +37,32 @@ public class Card {
         this.cardNumber = cardNumber;
         this.owner = owner;
     }
+
+    public UUID getId() {
+        return this.id;
+    }
+
+    public String getTagId() {
+        return this.tagId;
+    }
+
+    public User getOwner() {
+        return this.owner;
+    }
+
+    public String getCardNumber() {
+        return this.cardNumber;
+    }
+    
+    public void setTagId(String tagId) {
+        this.tagId = tagId;
+    }
+
+    public void setOwner(User owner) {
+        this.owner = owner;
+    }
+
+    public void setCardNumber(String cardNumber) {
+        this.cardNumber = cardNumber;
+    }
 }

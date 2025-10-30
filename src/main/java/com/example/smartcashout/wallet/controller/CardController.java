@@ -3,6 +3,9 @@ import java.util.*;
 
 import com.example.smartcashout.wallet.model.Card;
 import com.example.smartcashout.wallet.repository.CardRepo;
+import com.example.smartcashout.user.repository.UserRepo;
+import com.example.smartcashout.user.model.User;
+import com.example.smartcashout.wallet.dto.CardDTO;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -18,9 +21,11 @@ import org.springframework.web.bind.annotation.*;
 public class CardController {
     @Autowired
     private final CardRepo cardRepo;
+    private final UserRepo userRepo;
 
-    public CardController(CardRepo cardRepo) {
+    public CardController(CardRepo cardRepo, UserRepo userRepo) {
         this.cardRepo = cardRepo;
+        this.userRepo = userRepo;
     }
 
     @GetMapping("/{id}")
@@ -40,8 +45,18 @@ public class CardController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Card> createCard(@RequestBody Card card) {
-        Card newCard = cardRepo.save(card);
+    public ResponseEntity<Card> createCard(
+            @RequestBody CardDTO card,
+            HttpSession session) {
+        Optional<User> userOpt = userRepo.findById(card.getOwnerId());
+        if (userOpt.isEmpty()){
+            ResponseEntity.badRequest().body("User not found");
+        }
+        Card newCard = new Card();
+        newCard.setTagId(card.getTagId());
+        newCard.setOwner(userOpt.get());
+        cardRepo.save(newCard);
+        // Card newCard = cardRepo.save(card);
         return ResponseEntity.status(HttpStatus.CREATED).body(newCard);
     }
 }
