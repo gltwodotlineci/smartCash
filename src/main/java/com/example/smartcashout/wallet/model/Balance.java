@@ -1,4 +1,4 @@
-package com.example.smartcashout.model;
+package com.example.smartcashout.wallet.model;
 import java.math.BigDecimal;
 import java.util.*;
 

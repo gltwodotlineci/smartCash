@@ -1,10 +1,10 @@
-package com.example.smartcashout.controller;
+package com.example.smartcashout.user.controller;
 
 import java.util.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.example.smartcashout.model.User;
-import com.example.smartcashout.repository.UserRepo;
+import com.example.smartcashout.user.model.User;
+import com.example.smartcashout.user.repository.UserRepo;
 
 import jakarta.servlet.http.HttpSession;
 

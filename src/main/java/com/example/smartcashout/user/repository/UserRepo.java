@@ -1,7 +1,7 @@
-package com.example.smartcashout.repository;
+package com.example.smartcashout.user.repository;
 
 
-import com.example.smartcashout.model.User;
+import com.example.smartcashout.user.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

@@ -1,7 +1,8 @@
-package com.example.smartcashout.model;
+package com.example.smartcashout.user.model;
 
 import java.util.*;
 
+import com.example.smartcashout.wallet.model.Wallet;
 import org.hibernate.annotations.GenericGenerator;
 
 import jakarta.persistence.*;

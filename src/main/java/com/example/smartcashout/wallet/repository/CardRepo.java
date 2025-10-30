@@ -1,7 +1,6 @@
-package com.example.smartcashout.repository;
+package com.example.smartcashout.wallet.repository;
 
-
-import com.example.smartcashout.model.Wallet;
+import com.example.smartcashout.wallet.model.Card;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -10,6 +9,6 @@ import java.util.*;
 
 
 @Repository
-public interface WalletRepo extends JpaRepository<Wallet, UUID> {
-
+public interface CardRepo extends JpaRepository<Card, UUID> {
+    
 }

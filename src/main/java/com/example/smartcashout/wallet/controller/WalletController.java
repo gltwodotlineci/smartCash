@@ -1,8 +1,8 @@
-package com.example.smartcashout.controller;
+package com.example.smartcashout.wallet.controller;
 
 import java.util.*;
-import com.example.smartcashout.model.Wallet;
-import com.example.smartcashout.repository.WalletRepo;
+import com.example.smartcashout.wallet.model.Wallet;
+import com.example.smartcashout.wallet.repository.WalletRepo;
 
 import jakarta.servlet.http.HttpSession;
 
