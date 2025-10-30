@@ -3,10 +3,12 @@ package com.example.smartcashout.user.controller;
 import java.util.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.example.smartcashout.user.dto.UserDTO;
 import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -76,13 +78,18 @@ public class UserController {
 
 
     @PostMapping("/create")
-    public ResponseEntity<User> createUser(@RequestBody User user) {
+    public ResponseEntity<User> createUser(
+            @Valid @RequestBody UserDTO userDTO,
+            @RequestBody User user) {
         if (userRepo.existsByEmail(user.getEmail()) || userRepo.existsByUsername(user.getUsername())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
         }
-
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        User newUser = userRepo.save(user);
-        return ResponseEntity.ok(newUser);
+        User newUser = new User();
+        newUser.setUsername(userDTO.getUsername());
+        newUser.setEmail(userDTO.getEmail());
+        newUser.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+        newUser.setRole(userDTO.getRole());
+        User savedUser = userRepo.save(newUser);
+        return ResponseEntity.ok(savedUser);
     }
 }
