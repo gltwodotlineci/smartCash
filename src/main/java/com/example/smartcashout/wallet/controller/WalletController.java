@@ -1,8 +1,12 @@
 package com.example.smartcashout.wallet.controller;
 
 import java.util.*;
+
+import com.example.smartcashout.wallet.dto.WalletDTO;
 import com.example.smartcashout.wallet.model.Wallet;
 import com.example.smartcashout.wallet.repository.WalletRepo;
+import com.example.smartcashout.user.model.User;
+import com.example.smartcashout.user.repository.UserRepo;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -19,9 +23,11 @@ public class WalletController {
 
     @Autowired
     private final WalletRepo walletRepo;
+    private final UserRepo userRepo;
 
-    public WalletController(WalletRepo walletRepo) {
+    public WalletController(WalletRepo walletRepo, UserRepo userRepo) {
         this.walletRepo = walletRepo;
+        this.userRepo = userRepo;
     }
 
     @GetMapping("/{id}")
@@ -43,8 +49,16 @@ public class WalletController {
 
     @PostMapping("/create")
     public ResponseEntity<Wallet> createWallet(
-            HttpSession session, @RequestBody Wallet walletData) {
-        Wallet savedWallet = walletRepo.save(walletData);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedWallet);
+        @RequestBody WalletDTO dto,
+        HttpSession session) {
+        Optional<User> userOpt = userRepo.findById(dto.getUserId());
+        if (userOpt.isEmpty()){
+            ResponseEntity.badRequest().body("User not found");
+        }
+        Wallet wallet = new Wallet();
+        wallet.setOwner(userOpt.get());
+
+        walletRepo.save(wallet);
+        return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
 }

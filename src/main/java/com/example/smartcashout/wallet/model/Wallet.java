@@ -1,10 +1,13 @@
 package com.example.smartcashout.wallet.model;
 import com.example.smartcashout.user.model.User;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.GenericGenerator;
 
 
@@ -27,6 +30,10 @@ public class Wallet {
     @OneToMany(mappedBy = "wallet", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Balance> balances = new ArrayList<>();
 
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     public Wallet() {
     }
 
@@ -40,6 +47,10 @@ public class Wallet {
 
     public User getOwner() {
         return owner;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
     public List<Balance> getBalances() {

@@ -3,6 +3,7 @@ package com.example.smartcashout.user.controller;
 import java.util.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.example.smartcashout.user.dto.LoginDTO;
 import com.example.smartcashout.user.dto.UserDTO;
 import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
@@ -32,7 +33,9 @@ public class UserController {
 
     // Login endpoint
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody User loginData, HttpSession session) {
+    public ResponseEntity<String> login(
+            @Valid @RequestBody LoginDTO loginData,
+            HttpSession session) {
         Optional<User> userOpt = userRepo.findByEmail(loginData.getEmail());
 
         if (userOpt.isEmpty()) {
