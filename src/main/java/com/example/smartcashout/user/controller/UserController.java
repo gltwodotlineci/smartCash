@@ -18,7 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 
-@Controller
+@RestController
 @RequestMapping("/api/users")
 public class UserController {
 
@@ -31,32 +31,10 @@ public class UserController {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Login endpoint
-    @PostMapping("/login")
-    public ResponseEntity<String> login(
-            @Valid @RequestBody LoginDTO loginData,
-            HttpSession session) {
-        Optional<User> userOpt = userRepo.findByEmail(loginData.getEmail());
-
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
-        }
-
-        User user = userOpt.get();
-
-        if (!passwordEncoder.matches(loginData.getPassword(), user.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
-        }
-
-        // store user in session
-        session.setAttribute("user", user);
-        return ResponseEntity.ok("Login successful");
-    }
-
     // Logout endpoint
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpSession session) {
-        session.invalidate(); // removes all session attributes
+        session.invalidate();
         return ResponseEntity.ok("Logout successful");
     }
 
@@ -75,24 +53,10 @@ public class UserController {
 
     @GetMapping("/all")
     public ResponseEntity<List<User>> getAllUsers() {
+    // public ResponseEntity<List<String>> getAllUsers(@RequestBody String oneData) {
+        System.out.println("********()************************");        
         List<User> users = userRepo.findAll();
         return ResponseEntity.ok(users);
     }
 
-
-    @PostMapping("/create")
-    public ResponseEntity<User> createUser(
-            @Valid @RequestBody UserDTO userDTO,
-            @RequestBody User user) {
-        if (userRepo.existsByEmail(user.getEmail()) || userRepo.existsByUsername(user.getUsername())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(null);
-        }
-        User newUser = new User();
-        newUser.setUsername(userDTO.getUsername());
-        newUser.setEmail(userDTO.getEmail());
-        newUser.setPassword(passwordEncoder.encode(userDTO.getPassword()));
-        newUser.setRole(userDTO.getRole());
-        User savedUser = userRepo.save(newUser);
-        return ResponseEntity.ok(savedUser);
-    }
 }

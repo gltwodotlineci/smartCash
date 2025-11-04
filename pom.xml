@@ -66,7 +66,7 @@
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
-            <!-- This dependency enables Spring Boot DevTools for automatic reload in dev -->
+        <!-- This dependency enables Spring Boot DevTools for automatic reload in dev -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
@@ -78,7 +78,7 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- Jeson web tocke dependences -->
+        <!-- Jeson web tocket dependences -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>

@@ -1,8 +1,12 @@
 package com.example.smartcashout.auth;
 
 import com.example.smartcashout.user.model.User;
+import com.example.smartcashout.user.model.User.UserRole;
 import com.example.smartcashout.user.repository.UserRepo;
 import com.example.smartcashout.user.service.JwtService;
+
+import java.util.HashMap;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -12,7 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 public class AuthenticationController {
 
     private final AuthenticationManager authenticationManager;

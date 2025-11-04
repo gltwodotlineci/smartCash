@@ -3,7 +3,6 @@ import java.math.BigDecimal;
 import java.util.*;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import org.hibernate.annotations.GenericGenerator;
 import java.util.UUID;
 
