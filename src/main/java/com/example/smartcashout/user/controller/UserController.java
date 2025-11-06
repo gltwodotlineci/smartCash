@@ -1,21 +1,21 @@
 package com.example.smartcashout.user.controller;
 
 import java.util.*;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import java.util.stream.Collectors;
 
-import com.example.smartcashout.user.dto.LoginDTO;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.example.smartcashout.user.dto.UserDTO;
 import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
 
 import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 
 @RestController
@@ -23,12 +23,11 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     @Autowired
-    private PasswordEncoder passwordEncoder;    
     private final UserRepo userRepo;
 
-    public UserController(UserRepo userRepo, PasswordEncoder passwordEncoder) {
+    public UserController(UserRepo userRepo) {
         this.userRepo = userRepo;
-        this.passwordEncoder = passwordEncoder;
+        // this.passwordEncoder = passwordEncoder;
     }
 
     // Logout endpoint
@@ -39,12 +38,14 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or #id == principal.id")
     public ResponseEntity<User> getUserProfile(
-            HttpSession session, @PathVariable UUID id) {
+            HttpSession session, @PathVariable UUID id,
+            @AuthenticationPrincipal User principal) {
         User user = (User) session.getAttribute("user");
         if (user == null) {
             ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                             .body("User not logged in");
+                .body("User not logged in");
         }
         return userRepo.findById(id)
                 .map(ResponseEntity::ok)
@@ -52,10 +53,21 @@ public class UserController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<User>> getAllUsers() {
-    // public ResponseEntity<List<String>> getAllUsers(@RequestBody String oneData) {
+    public ResponseEntity<List<UserDTO>> getAllUsers() {//List<User>
         System.out.println("********()************************");        
-        List<User> users = userRepo.findAll();
+        // List<User> users = userRepo.findAll();
+        // return ResponseEntity.ok(users);
+        List<UserDTO> users = userRepo.findAll().stream()
+            .map(u -> {
+                UserDTO dto = new UserDTO();
+                dto.setUsername(u.getUsername());
+                dto.setEmail(u.getEmail());
+                dto.setRole(u.getRole());
+                dto.setPassword("");
+                dto.setConfirmPassword("");
+                return dto;
+            })
+            .collect(Collectors.toList());
         return ResponseEntity.ok(users);
     }
 

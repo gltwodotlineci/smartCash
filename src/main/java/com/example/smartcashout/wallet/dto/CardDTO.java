@@ -3,11 +3,6 @@ package com.example.smartcashout.wallet.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import com.example.smartcashout.wallet.model.Wallet;
-import com.example.smartcashout.user.model.User;
-
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 
 public class CardDTO {

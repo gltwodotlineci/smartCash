@@ -23,13 +23,17 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/","/api/users/all","/api/auth/**").permitAll()
-                                .anyRequest().authenticated())
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                    auth
+                            .requestMatchers("/", "/api/users/logout", "/api/auth/**").permitAll()
+                            .requestMatchers("/api/wallets/create").hasRole("SUPER_ADMIN")
+                            .requestMatchers("/api/users/all").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                            .anyRequest().authenticated())
+                            .sessionManagement(session -> session
+                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
