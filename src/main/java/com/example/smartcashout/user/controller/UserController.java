@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.example.smartcashout.user.dto.UserDTO;
+import com.example.smartcashout.user.dto.UserResponseDTO;
 import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
 
@@ -38,25 +39,25 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or #id == principal.id")
-    public ResponseEntity<User> getUserProfile(
-            HttpSession session, @PathVariable UUID id,
-            @AuthenticationPrincipal User principal) {
-        User user = (User) session.getAttribute("user");
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or #id == #authenticatedUser.id")
+    public ResponseEntity<UserResponseDTO> getUserProfile(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User authenticatedUser) {
+        User user = userRepo.findById(id)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
         if (user == null) {
             ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body("User not logged in");
         }
-        return userRepo.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(new UserResponseDTO(
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole()
+                ));
     }
 
     @GetMapping("/all")
     public ResponseEntity<List<UserDTO>> getAllUsers() {//List<User>
-        System.out.println("********()************************");        
-        // List<User> users = userRepo.findAll();
-        // return ResponseEntity.ok(users);
         List<UserDTO> users = userRepo.findAll().stream()
             .map(u -> {
                 UserDTO dto = new UserDTO();

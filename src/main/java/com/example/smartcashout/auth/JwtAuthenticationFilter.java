@@ -69,7 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             System.out.println("JWT token is invalid or expired");
         }
 
-        filterChain.doFilter(request, response); // always continue the chain
+        filterChain.doFilter(request, response);
     }
 
 }
