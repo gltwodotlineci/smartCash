@@ -1,7 +1,6 @@
 package com.example.smartcashout.wallet.dto;
 
 import jakarta.validation.constraints.NotBlank;
-
 import java.util.*;
 
 

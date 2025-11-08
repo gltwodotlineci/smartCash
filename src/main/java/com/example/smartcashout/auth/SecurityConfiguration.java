@@ -33,7 +33,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth ->
                     auth
                             .requestMatchers("/", "/api/users/logout", "/api/auth/**").permitAll()
-                            .requestMatchers("/api/wallets/create").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                            .requestMatchers("/api/wallets/create", "/api/wallets/addBalance2Wallet").hasAnyRole("SUPER_ADMIN", "ADMIN")
                             .requestMatchers("/api/users/all").hasAnyRole("SUPER_ADMIN", "ADMIN")
                             .anyRequest().authenticated())
                             .sessionManagement(session -> session

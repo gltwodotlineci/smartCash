@@ -10,6 +10,8 @@ import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
 import com.example.smartcashout.wallet.model.Balance;
 import com.example.smartcashout.wallet.service.BalanceService;
+import com.example.smartcashout.wallet.dto.BalanceDTO;
+import com.example.smartcashout.wallet.service.WalletService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,13 +30,16 @@ public class WalletController {
     private final WalletRepo walletRepo;
     private final UserRepo userRepo;
     private final BalanceService balanceService;
+    private final WalletService walletService;
 
     public WalletController(WalletRepo walletRepo,
             UserRepo userRepo,
-            BalanceService balanceService) {
+            BalanceService balanceService,
+            WalletService walletService) {
         this.walletRepo = walletRepo;
         this.userRepo = userRepo;
         this.balanceService = balanceService;
+        this.walletService = walletService;
     }
 
     @GetMapping("/{id}")
@@ -56,7 +61,8 @@ public class WalletController {
 
     @PostMapping("/create")
     public ResponseEntity<Wallet> createWallet(
-            @RequestBody WalletDTO dto) {
+            @RequestBody WalletDTO dto,
+            @RequestBody BalanceDTO balDTO) {
         Optional<User> userOpt = userRepo.findById(dto.getUserId());
         if (userOpt.isEmpty()){
             ResponseEntity.badRequest().body("User not found");
@@ -65,7 +71,7 @@ public class WalletController {
         wallet.setOwner(userOpt.get());
 
         // Creating initial balance for the wallet
-        Balance balance = balanceService.createBalance(wallet, "USD",  new BigDecimal("0.00"));
+        Balance balance = balanceService.createBalance(wallet, balDTO.getCurrency(), balDTO.getAmount());
         wallet.addBalance(balance);
         walletRepo.save(wallet);
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
@@ -73,15 +79,16 @@ public class WalletController {
 
     @PostMapping("/addBalance2Wallet")
     public ResponseEntity<Wallet> updateWallet(
-            @RequestBody WalletDTO dto) {
+            @RequestBody WalletDTO dto,
+            @RequestBody BalanceDTO balDTO) {
         UUID id = dto.getId();
         if (id == null) {
             ResponseEntity.badRequest().body("wallet not found");
         }
-        Wallet wallet = walletRepo.findById(id)
-            .orElseThrow(() -> new RuntimeException("Wallet not found"));
-
-        Balance balance = balanceService.createBalance(wallet, "EUR",  new BigDecimal("0.00"));
+        Wallet wallet = walletService.getWalletById(dto.getId());
+        // check wallet ownership
+        walletService.checkWalletOwnership(dto.getId(), dto.getUserId());
+        Balance balance = balanceService.createBalance(wallet, balDTO.getCurrency(),  balDTO.getAmount());
         wallet.addBalance(balance);
         walletRepo.save(wallet);
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);

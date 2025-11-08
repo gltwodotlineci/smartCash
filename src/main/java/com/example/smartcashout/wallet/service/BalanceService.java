@@ -5,14 +5,12 @@ import com.example.smartcashout.wallet.model.Wallet;
 
 import java.math.BigDecimal;
 import java.util.*;
-
 import org.springframework.stereotype.Service;
 
 
 @Service
 public class BalanceService {
     private final BalanceRepo balanceRepo;
-
 
     public BalanceService(BalanceRepo balanceRepo) {
         this.balanceRepo = balanceRepo;
