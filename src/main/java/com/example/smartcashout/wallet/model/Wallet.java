@@ -61,4 +61,9 @@ public class Wallet {
         this.owner = owner;
     }
 
+    public void addBalance(Balance balance){
+        balances.add(balance);
+        balance.setWallet(this);
+    }
+
 }

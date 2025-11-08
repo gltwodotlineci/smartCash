@@ -1,5 +1,6 @@
 package com.example.smartcashout.wallet.controller;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import com.example.smartcashout.wallet.dto.WalletDTO;
@@ -7,7 +8,8 @@ import com.example.smartcashout.wallet.model.Wallet;
 import com.example.smartcashout.wallet.repository.WalletRepo;
 import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
-import jakarta.servlet.http.HttpSession;
+import com.example.smartcashout.wallet.model.Balance;
+import com.example.smartcashout.wallet.service.BalanceService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -25,10 +27,14 @@ public class WalletController {
     @Autowired
     private final WalletRepo walletRepo;
     private final UserRepo userRepo;
+    private final BalanceService balanceService;
 
-    public WalletController(WalletRepo walletRepo, UserRepo userRepo) {
+    public WalletController(WalletRepo walletRepo,
+            UserRepo userRepo,
+            BalanceService balanceService) {
         this.walletRepo = walletRepo;
         this.userRepo = userRepo;
+        this.balanceService = balanceService;
     }
 
     @GetMapping("/{id}")
@@ -58,11 +64,14 @@ public class WalletController {
         Wallet wallet = new Wallet();
         wallet.setOwner(userOpt.get());
 
+        // Creating initial balance for the wallet
+        Balance balance = balanceService.createBalance(wallet, "USD",  new BigDecimal("0.00"));
+        wallet.addBalance(balance);
         walletRepo.save(wallet);
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
 
-    @PostMapping("/update")
+    @PostMapping("/addBalance2Wallet")
     public ResponseEntity<Wallet> updateWallet(
             @RequestBody WalletDTO dto) {
         UUID id = dto.getId();
@@ -71,8 +80,11 @@ public class WalletController {
         }
         Wallet wallet = walletRepo.findById(id)
             .orElseThrow(() -> new RuntimeException("Wallet not found"));
-        return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
 
+        Balance balance = balanceService.createBalance(wallet, "EUR",  new BigDecimal("0.00"));
+        wallet.addBalance(balance);
+        walletRepo.save(wallet);
+        return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
 
 }

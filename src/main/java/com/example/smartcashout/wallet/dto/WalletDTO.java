@@ -13,6 +13,8 @@ public class WalletDTO {
     @NotBlank(message = "The wallet id is required")
     private UUID id;
 
+    private UUID balanceId;
+
     public UUID getUserId() {
         return this.userId;
     }
@@ -20,5 +22,8 @@ public class WalletDTO {
     public UUID getId() {
         return this.id;
     }
-    
+
+    public UUID getBalanceId() {
+        return this.balanceId;
+    }
 }
