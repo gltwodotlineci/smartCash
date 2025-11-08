@@ -7,7 +7,6 @@ import com.example.smartcashout.wallet.model.Wallet;
 import com.example.smartcashout.wallet.repository.WalletRepo;
 import com.example.smartcashout.user.model.User;
 import com.example.smartcashout.user.repository.UserRepo;
-
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,21 +32,13 @@ public class WalletController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or #id == #authenticatedUser.id")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or @walletSecurity.isWalletOwner(#id, #authenticatedUser)")
     public ResponseEntity<Wallet> getWalletById(
             @PathVariable UUID id,
             @AuthenticationPrincipal User authenticatedUser) {
-        User user = userRepo.findById(id)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-        Optional<Wallet> walletOpt = walletRepo.findById(id);
-        if (walletOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
-        if (walletOpt.get().getOwner().getId() != authenticatedUser.getId()
-            && !authenticatedUser.getRole().toString().equals("SUPER_ADMIN")) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
-        }
-        Wallet wallet = walletOpt.get();
+        Wallet wallet = walletRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Wallet not found"));
+
         return ResponseEntity.ok(wallet);
     }
 
@@ -59,8 +50,7 @@ public class WalletController {
 
     @PostMapping("/create")
     public ResponseEntity<Wallet> createWallet(
-        @RequestBody WalletDTO dto,
-        HttpSession session) {
+            @RequestBody WalletDTO dto) {
         Optional<User> userOpt = userRepo.findById(dto.getUserId());
         if (userOpt.isEmpty()){
             ResponseEntity.badRequest().body("User not found");
@@ -71,4 +61,18 @@ public class WalletController {
         walletRepo.save(wallet);
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
+
+    @PostMapping("/update")
+    public ResponseEntity<Wallet> updateWallet(
+            @RequestBody WalletDTO dto) {
+        UUID id = dto.getId();
+        if (id == null) {
+            ResponseEntity.badRequest().body("wallet not found");
+        }
+        Wallet wallet = walletRepo.findById(id)
+            .orElseThrow(() -> new RuntimeException("Wallet not found"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
+
+    }
+
 }
