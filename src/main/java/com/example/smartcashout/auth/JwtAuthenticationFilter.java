@@ -43,7 +43,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        jwt = authHeader.substring(7); // Remove "Bearer "
+        jwt = authHeader.substring(7);
         try {
             userEmail = jwtService.extractEmail(jwt);
         } catch (Exception e) {

@@ -1,19 +1,23 @@
 package com.example.smartcashout.wallet.dto;
 
-import java.math.BigDecimal;
 import java.util.UUID;
-
 import jakarta.validation.constraints.NotBlank;
 
 public class CardDTO {
-    @NotBlank(message = "Confirm password is required")
+
+    private UUID id;
+
+    @NotBlank(message = "Tag id is required")
     private String tagId;
 
-    @NotBlank(message = "Confirm password is required")
-    private BigDecimal amount;
+    @NotBlank(message = "Tag id is required")
+        private UUID ownerId;
 
-    @NotBlank(message = "The owner (user) id is required")
-    private UUID ownerId;
+    private String cardNumber;
+
+    public UUID getId() {
+        return this.id;
+    }
 
     public String getTagId() {
         return this.tagId;
@@ -23,8 +27,15 @@ public class CardDTO {
         return this.ownerId;
     }
 
+    public String getCardNumber() {
+        return this.cardNumber;
+    }
+
     public void setTagId(String tagId) {
         this.tagId = tagId;
     }
 
+    public void setCardNumber(String cardNumber) {
+        this.cardNumber = cardNumber;
+    }
 }

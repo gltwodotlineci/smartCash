@@ -13,7 +13,6 @@ import org.hibernate.annotations.GenericGenerator;
 
 @Entity
 public class Wallet {
-
     @Id
     @GeneratedValue(generator = "UUID")
     @GenericGenerator(

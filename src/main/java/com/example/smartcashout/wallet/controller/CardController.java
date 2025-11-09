@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,12 +30,14 @@ public class CardController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or @balanceSecurity.isCardOwner(#id, #authenticatedUser)")
     public ResponseEntity<Card> getCardById(
-            HttpSession session, @PathVariable UUID id) {
+            @PathVariable UUID id) {
         Optional<Card> cardOpt = cardRepo.findById(id);
         if (cardOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
+
         return ResponseEntity.ok(cardOpt.get());
     }
 
@@ -56,7 +59,6 @@ public class CardController {
         newCard.setTagId(card.getTagId());
         newCard.setOwner(userOpt.get());
         cardRepo.save(newCard);
-        // Card newCard = cardRepo.save(card);
         return ResponseEntity.status(HttpStatus.CREATED).body(newCard);
     }
 }
