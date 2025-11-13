@@ -4,6 +4,9 @@ import java.util.*;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.GenericGenerator;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.UUID;
 
 
@@ -21,6 +24,7 @@ public class Balance {
     private BigDecimal amount;
 
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "wallet_id")
     private Wallet wallet;
 

@@ -7,8 +7,6 @@ import jakarta.validation.constraints.Size;
 
 public class BalanceDTO {
 
-    // @NotBlank(message = "The wallet id is required")
-    // private UUID walletId;
     private UUID id;
     @NotBlank(message = "The currency is required")
     @Size(min = 1, max = 3, message = "Currency must be between 1 and  characters")
@@ -17,9 +15,6 @@ public class BalanceDTO {
     @NotBlank(message = "The amount cant be blank")
     private BigDecimal amount;
 
-    // public UUID getWalletId() {
-    //     return this.walletId;
-    // }
     public UUID getId() {
         return this.id;
     }

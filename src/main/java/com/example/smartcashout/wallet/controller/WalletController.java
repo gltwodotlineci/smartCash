@@ -11,6 +11,7 @@ import com.example.smartcashout.user.repository.UserRepo;
 import com.example.smartcashout.wallet.model.Balance;
 import com.example.smartcashout.wallet.service.BalanceService;
 import com.example.smartcashout.wallet.dto.BalanceDTO;
+import com.example.smartcashout.wallet.dto.WalletCreation;
 import com.example.smartcashout.wallet.service.WalletService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,19 +62,24 @@ public class WalletController {
 
     @PostMapping("/create")
     public ResponseEntity<Wallet> createWallet(
-            @RequestBody WalletDTO dto,
-            @RequestBody BalanceDTO balDTO) {
-        Optional<User> userOpt = userRepo.findById(dto.getUserId());
+            @RequestBody WalletCreation request) {
+
+        UUID userId = request.getWalletDTO().getUserId();
+        String currency = request.getBalanceDTO().getCurrency();
+        BigDecimal amount = request.getBalanceDTO().getAmount();
+
+        Optional<User> userOpt = userRepo.findById(userId);
         if (userOpt.isEmpty()){
             ResponseEntity.badRequest().body("User not found");
         }
+
         Wallet wallet = new Wallet();
         wallet.setOwner(userOpt.get());
+        walletRepo.save(wallet);
 
         // Creating initial balance for the wallet
-        Balance balance = balanceService.createBalance(wallet, balDTO.getCurrency(), balDTO.getAmount());
+        Balance balance = balanceService.createBalance(wallet, currency, amount);
         wallet.addBalance(balance);
-        walletRepo.save(wallet);
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
 

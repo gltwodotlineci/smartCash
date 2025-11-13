@@ -1,10 +1,13 @@
 package com.example.smartcashout.user.dto;
 
+import java.util.UUID;
+
 import com.example.smartcashout.user.model.User.UserRole;
 
 
 public class UserResponseDTO {
 
+    private UUID id;
     private String username;
     private String email;
     private UserRole role;
@@ -14,13 +17,19 @@ public class UserResponseDTO {
     }
 
     // Constructor with all fields
-    public UserResponseDTO(String username, String email, UserRole role) {
+    public UserResponseDTO(UUID id, String username, String email, UserRole role) {
         this.username = username;
         this.email = email;
         this.role = role;
+        this.id = id;
     }
 
     // Getters
+
+    public UUID getId() {
+        return id;
+    }
+
     public String getUsername() {
         return username;
     }

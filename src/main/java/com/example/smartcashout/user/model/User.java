@@ -3,6 +3,8 @@ package com.example.smartcashout.user.model;
 import java.util.*;
 
 import com.example.smartcashout.wallet.model.Wallet;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import org.hibernate.annotations.GenericGenerator;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -49,6 +51,7 @@ public class User implements UserDetails{
     private UserRole role;
 
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Wallet> wallets = new ArrayList<>();
 
     @Override

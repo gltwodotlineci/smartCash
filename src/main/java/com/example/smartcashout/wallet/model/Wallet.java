@@ -1,5 +1,7 @@
 package com.example.smartcashout.wallet.model;
 import com.example.smartcashout.user.model.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -23,10 +25,12 @@ public class Wallet {
     private UUID id;
 
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "user_id")
     private User owner;
 
     @OneToMany(mappedBy = "wallet", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Balance> balances = new ArrayList<>();
 
     @CreationTimestamp

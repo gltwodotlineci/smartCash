@@ -4,11 +4,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import com.example.smartcashout.user.model.User.UserRole;
-
+import java.util.*;
 import jakarta.validation.constraints.AssertTrue;
 
 
 public class UserDTO {
+
+    private UUID id;
 
     @NotBlank(message = "Username is required")
     @Size(min = 3, max = 20, message = "Username must be between 3 and 20 characters")
@@ -34,6 +36,10 @@ public class UserDTO {
     @NotBlank(message = "Role is required")
     private UserRole role;
 
+    public UUID getId() {
+        return this.id;
+    }
+
     public String getUsername() {
         return this.username;
     }
@@ -48,6 +54,10 @@ public class UserDTO {
 
     public UserRole getRole() {
         return this.role;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     public void setUsername(String username) {

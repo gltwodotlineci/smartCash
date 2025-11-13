@@ -50,6 +50,7 @@ public class UserController {
                 .body("User not logged in");
         }
         return ResponseEntity.ok(new UserResponseDTO(
+                user.getId(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getRole()
@@ -61,6 +62,7 @@ public class UserController {
         List<UserDTO> users = userRepo.findAll().stream()
             .map(u -> {
                 UserDTO dto = new UserDTO();
+                dto.setId(u.getId());
                 dto.setUsername(u.getUsername());
                 dto.setEmail(u.getEmail());
                 dto.setRole(u.getRole());

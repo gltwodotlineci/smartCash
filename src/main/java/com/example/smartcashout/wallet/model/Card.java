@@ -1,5 +1,7 @@
 package com.example.smartcashout.wallet.model;
 import com.example.smartcashout.user.model.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.*;
 
 import jakarta.persistence.*;
@@ -26,6 +28,7 @@ public class Card {
     private String cardNumber;
 
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "user_id")
     private User owner;
 
