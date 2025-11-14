@@ -46,14 +46,20 @@ public class WalletController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or @walletSecurity.isWalletOwner(#id, #authenticatedUser)")
-    public ResponseEntity<List<Wallet>> getWalletById(
+    public ResponseEntity<List<WalletRepDto>> getWalletById(
             @PathVariable UUID id,
             @AuthenticationPrincipal User authenticatedUser) {
         List<Wallet> wallets = walletRepo.findAllByOwnerId(id);
         if (wallets.isEmpty()) {
             throw new RuntimeException("No wallets found for this user");
-        }            
-        return ResponseEntity.ok(wallets);
+        }
+        List<WalletRepDto> walletsUsr = wallets.stream()
+                .map(wallet -> new WalletRepDto(
+                        wallet.getId(),
+                        wallet.getOwner().getId(),
+                        wallet.getOwner().getUsername()
+                )).toList();
+        return ResponseEntity.ok(walletsUsr);
     }
 
     @GetMapping("/all")
