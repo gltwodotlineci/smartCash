@@ -12,6 +12,7 @@ import com.example.smartcashout.wallet.model.Balance;
 import com.example.smartcashout.wallet.service.BalanceService;
 import com.example.smartcashout.wallet.dto.BalanceDTO;
 import com.example.smartcashout.wallet.dto.WalletCreation;
+import com.example.smartcashout.wallet.dto.WalletRepDto;
 import com.example.smartcashout.wallet.service.WalletService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,25 +46,32 @@ public class WalletController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or @walletSecurity.isWalletOwner(#id, #authenticatedUser)")
-    public ResponseEntity<Wallet> getWalletById(
+    public ResponseEntity<List<Wallet>> getWalletById(
             @PathVariable UUID id,
             @AuthenticationPrincipal User authenticatedUser) {
-        Wallet wallet = walletRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Wallet not found"));
-
-        return ResponseEntity.ok(wallet);
+        List<Wallet> wallets = walletRepo.findAllByOwnerId(id);
+        if (wallets.isEmpty()) {
+            throw new RuntimeException("No wallets found for this user");
+        }            
+        return ResponseEntity.ok(wallets);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<Wallet>> getAllWallets() {
-        List<Wallet> wallets = walletRepo.findAll();
+    public ResponseEntity<List<WalletRepDto>> getAllWallets() {
+        List<WalletRepDto> wallets = walletRepo.findAll()
+                .stream()
+                .map(wallet -> new WalletRepDto(
+                    wallet.getId(),
+                    wallet.getOwner().getId(),
+                    wallet.getOwner().getUsername()
+                )).toList();
+
         return ResponseEntity.ok(wallets);
     }
 
     @PostMapping("/create")
     public ResponseEntity<Wallet> createWallet(
             @RequestBody WalletCreation request) {
-
         UUID userId = request.getWalletDTO().getUserId();
         String currency = request.getBalanceDTO().getCurrency();
         BigDecimal amount = request.getBalanceDTO().getAmount();

@@ -16,4 +16,5 @@ import java.util.UUID;
 @Repository
 public interface WalletRepo extends JpaRepository<Wallet, UUID> {
     Optional<Wallet> findById(UUID id);
+    List<Wallet> findAllByOwnerId(UUID userId);
 }
