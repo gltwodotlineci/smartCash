@@ -15,9 +15,7 @@ public class WalletSecurity {
         this.walletRepo = walletRepo;
     }
 
-    public boolean isWalletOwner(UUID walletId, User authenticatedUser) {
-        return walletRepo.findById(walletId)
-                .map(wallet-> wallet.getOwner().getId().equals(authenticatedUser.getId()))
-                .orElse(false);
+    public boolean isWalletOwner(User authenticatedUser) {
+        return !walletRepo.findAllByOwnerId(authenticatedUser.getId()).isEmpty();
     }
 }

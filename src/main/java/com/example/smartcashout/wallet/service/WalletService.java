@@ -1,6 +1,8 @@
 package com.example.smartcashout.wallet.service;
 
 import com.example.smartcashout.user.model.User;
+import com.example.smartcashout.wallet.dto.WalletCreation;
+import com.example.smartcashout.wallet.model.Balance;
 import com.example.smartcashout.wallet.model.Wallet;
 import com.example.smartcashout.wallet.repository.WalletRepo;
 import com.example.smartcashout.user.repository.UserRepo;
@@ -14,11 +16,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class WalletService {
     private final WalletRepo walletRepo;
-    private final UserRepo userRepo;
+    private final BalanceService balanceService;
 
-    public WalletService(WalletRepo walletRepo, UserRepo userRepo) {
+    public WalletService(WalletRepo walletRepo, BalanceService balanceService) {
         this.walletRepo = walletRepo;
-        this.userRepo = userRepo;
+        this.balanceService = balanceService;
     }
 
     public Wallet getWalletById(UUID walletId) {
@@ -32,16 +34,25 @@ public class WalletService {
         }
     }
 
-    // public void createWallet(UUID userId) {
+    public Wallet addBalanceToWallet(UUID walletId, UUID userId, String currency, BigDecimal amount) {
+        if (walletId == null || userId == null) {
+            throw new IllegalArgumentException("WalletId and userId must be provided");
+        }
 
-    //     Optional<User> userOpt = userRepo.findById(userId);
-    //     if (userOpt.isEmpty()) {
-    //         throw new RuntimeException("User not found");
-    //     }
+        // fetch the wallet
+        Wallet wallet = getWalletById(walletId);
 
-    //     Wallet wallet = new Wallet();
-    //     wallet.setOwner(userOpt.get());
-    //     walletRepo.save(wallet);
-    // }
+        // check ownership
+        checkWalletOwnership(walletId, userId);
+
+        // create new balance
+        Balance balance = balanceService.createBalance(wallet, currency, amount);
+
+        // attach balance to wallet
+        wallet.addBalance(balance);
+
+        // save the wallet (cascade may save the balance too)
+        return walletRepo.save(wallet);
+    }
     
 }

@@ -1,7 +1,5 @@
 package com.example.smartcashout.wallet.dto;
 
-import com.example.smartcashout.user.model.User;
-
 import java.util.*;
 
 

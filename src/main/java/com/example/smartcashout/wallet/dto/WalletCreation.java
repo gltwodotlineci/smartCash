@@ -1,7 +1,5 @@
 package com.example.smartcashout.wallet.dto;
 
-import java.util.*;
-import jakarta.validation.constraints.*;
 
 public class WalletCreation {
     private WalletDTO wDTO;

@@ -35,6 +35,8 @@ public class SecurityConfiguration {
                             .requestMatchers("/", "/api/users/logout", "/api/auth/**").permitAll()
                             .requestMatchers("/api/wallets/create", "/api/wallets/addBalance2Wallet").hasAnyRole("SUPER_ADMIN", "ADMIN")
                             .requestMatchers("/api/users/all").hasAnyRole("SUPER_ADMIN", "ADMIN")
+                            .requestMatchers("/api/balances/all").hasAnyRole("SUPER_ADMIN", "ADMIN")
+
                             .requestMatchers("/api/cards/create").hasRole("SUPER_ADMIN")
                             .requestMatchers("/api/cards/all").hasRole("SUPER_ADMIN")
                             .anyRequest().authenticated())

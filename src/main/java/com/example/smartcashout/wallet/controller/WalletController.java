@@ -13,6 +13,7 @@ import com.example.smartcashout.wallet.service.BalanceService;
 import com.example.smartcashout.wallet.dto.BalanceDTO;
 import com.example.smartcashout.wallet.dto.WalletCreation;
 import com.example.smartcashout.wallet.dto.WalletRepDto;
+import com.example.smartcashout.wallet.dto.WalletUpdateRequest;
 import com.example.smartcashout.wallet.service.WalletService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +46,7 @@ public class WalletController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or @walletSecurity.isWalletOwner(#id, #authenticatedUser)")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN') or @walletSecurity.isWalletOwner(#authenticatedUser)")
     public ResponseEntity<List<WalletRepDto>> getWalletById(
             @PathVariable UUID id,
             @AuthenticationPrincipal User authenticatedUser) {
@@ -98,20 +99,25 @@ public class WalletController {
     }
 
     @PostMapping("/addBalance2Wallet")
-    public ResponseEntity<Wallet> updateWallet(
-            @RequestBody WalletDTO dto,
-            @RequestBody BalanceDTO balDTO) {
-        UUID id = dto.getId();
-        if (id == null) {
-            ResponseEntity.badRequest().body("wallet not found");
+    public ResponseEntity<WalletRepDto> updateWallet(
+            @RequestBody WalletUpdateRequest request) {
+        try {                
+            Wallet updateWallet = walletService.addBalanceToWallet(
+                    request.getWalletId(),
+                    request.getUserId(),
+                    request.getCurrency(),
+                    request.getAmount());
+            WalletRepDto walletDto = new WalletRepDto(
+                updateWallet.getId(),
+                updateWallet.getOwner().getId(),
+                updateWallet.getOwner().getUsername());
+            return ResponseEntity.ok(walletDto);
+        } catch (IllegalArgumentException e) {
+            // Bad request (400)
+            return ResponseEntity.badRequest().body(null);
+        } catch (RuntimeException e) {
+            // Forbidden (403) or Not Found
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
         }
-        Wallet wallet = walletService.getWalletById(dto.getId());
-        // check wallet ownership
-        walletService.checkWalletOwnership(dto.getId(), dto.getUserId());
-        Balance balance = balanceService.createBalance(wallet, balDTO.getCurrency(),  balDTO.getAmount());
-        wallet.addBalance(balance);
-        walletRepo.save(wallet);
-        return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
-
 }

@@ -9,7 +9,6 @@ public class WalletDTO {
     @NotBlank(message = "The User id is required")
     private UUID userId;
 
-    // @NotBlank(message = "The wallet id is required")
     private UUID id;
 
     public UUID getUserId() {

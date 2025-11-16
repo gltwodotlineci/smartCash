@@ -1,4 +1,5 @@
 package com.example.smartcashout.wallet.dto;
+import java.math.BigDecimal;
 import java.util.*;
 import jakarta.validation.constraints.*;
 
@@ -14,17 +15,16 @@ public class WalletUpdateRequest {
     private String currency;
 
     @NotNull(message = "Amount is required")
-    private Double amount;
+    private BigDecimal amount;
 
     // Getters and setters
     public UUID getWalletId() { return walletId; }
-    public void setWalletId(UUID walletId) { this.walletId = walletId; }
-
+    public UUID getUserId() { return userId; }
     public String getCurrency() { return currency; }
-    public void setCurrency(String currency) { this.currency = currency; }
+    public BigDecimal getAmount() { return amount; }
 
-    public Double getAmount() { return amount; }
-    public void setAmount(Double amount) { this.amount = amount; }
+    public void setAmount(BigDecimal amount) { this.amount = amount; }
+    public void setCurrency(String currency) { this.currency = currency; }
 
 }
 
