@@ -36,7 +36,9 @@ public class BalanceService {
 
     public Balance updateBalance(UUID id, BigDecimal amount) {
         Balance balance = balanceRepo.findById(id).orElseThrow(() -> new RuntimeException("Balance not found"));
-        balance.setAmount(amount);
+        BigDecimal actualAmount = balance.getAmount();
+        BigDecimal newAmount = actualAmount.add(amount);
+        balance.setAmount(newAmount);
         return balanceRepo.save(balance);
     }
 
