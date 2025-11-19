@@ -19,6 +19,11 @@ public class Balance {
         strategy = "org.hibernate.id.UUIDGenerator"
     )
     @Column(updatable = false, nullable = false)
+
+    @OneToMany(mappedBy = "balance", cascade = CascadeType.ALL, orphanRemoval = false)
+    @JsonIgnore
+    private List<Transaction> transactions = new ArrayList<>();
+
     private UUID id;
     private String currency;
     private BigDecimal amount;
@@ -53,6 +58,10 @@ public class Balance {
         return wallet;
     }
 
+    public List<Transaction> getTransactions() {
+        return transactions;
+    }
+
     public void setCurrency(String currency) {
         this.currency = currency;
     }
@@ -63,5 +72,10 @@ public class Balance {
 
     public void setWallet(Wallet wallet) {
         this.wallet = wallet;
+    }
+
+    public void addTransaction(Transaction transaction){
+        transactions.add(transaction);
+        transaction.setBalance(this);
     }
 }
