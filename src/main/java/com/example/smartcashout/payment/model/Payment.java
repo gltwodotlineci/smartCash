@@ -32,10 +32,20 @@ public class Payment {
             CredidCard,
             CASH,
             BANK_TRANSFER,
-            ONLINE
+            ONLINE,
+            COMBINED
         }
         @Column(nullable = false)        
         private PaymentMethod paymentMethod;
+
+        public enum StatusOptions {
+            PENDING,
+            COMPLETED,
+            FAILED,
+            CANCELLED
+        }
+        @Column(nullable = false)
+        private StatusOptions status;
         @Column(nullable = false)        
         private OffsetDateTime createdAt = OffsetDateTime.now();
 
@@ -65,7 +75,8 @@ public class Payment {
         public double getAmount() { return amount; }
         public String getCurrency() { return currency; }
         public PaymentMethod getPaymentMethod() { return paymentMethod; }
-
+        public StatusOptions getStatus() { return status; }
+        public OffsetDateTime getCreatedAt() { return createdAt; }
         // setters
         public void setPurchaseId(UUID purchaseId) { this.purchaseId = purchaseId; }
         public void setBalanceId(UUID balanceId) { this.balanceId = balanceId; }
